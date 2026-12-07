@@ -1512,6 +1512,74 @@ Found in https://emacs.stackexchange.com/questions/60200/magit-remove-local-bran
   (setq git-commit-summary-max-length 68))
 #+end_src
 
+** Azure DevOps PR review
+
+#+begin_src emacs-lisp :tangle packages.el
+(package! azdo-core
+  :recipe (:local-repo "~/dev/azdo-core"
+           :files ("azdo-core.el")
+           :build (:not compile)))
+
+(unpin! code-review)
+(package! code-review
+  :recipe (:local-repo "~/dev/code-review"
+           :files ("graphql" "code-review*.el")
+           :build (:not compile)))
+#+end_src
+
+#+begin_src emacs-lisp :tangle config.el
+(after! code-review
+  (setopt
+   ;; "Request changes" casts "Waiting for author"; -10 would reject the PR.
+   code-review-azdo-request-changes-vote -5
+
+   ;; C-c C-c posts diff comments and replies at once instead of keeping
+   ;; them for the review.
+   code-review-comment-send-immediately t
+
+   ;; The review buffer takes the whole frame; q restores the layout.
+   code-review-new-buffer-window-strategy #'code-review-display-buffer-full-frame)
+
+  ;; Buffer-local: Doom copies evil-collection's magit keys into
+  ;; `code-review-mode-map' when magit's evil support loads, resetting its z
+  ;; and g prefixes, so `map!' bindings there depend on load order.
+  (add-hook 'code-review-mode-hook #'vlv-code-review-evil-keys-h))
+
+(defun vlv-code-review-evil-keys-h ()
+  "Evil keys of review buffers, as in magit buffers."
+  (dolist (binding '(("?"  . code-review-dispatch)
+                     ("e"  . code-review-ediff-dwim)
+                     ("E"  . code-review-ediff-dwim)
+                     ("gJ" . code-review-jump)
+                     ;; Folds are sections: zo/zc the one at point, zm/zR all.
+                     ("zo" . magit-section-show)
+                     ("zc" . magit-section-hide)
+                     ("zm" . code-review-fold-close-all)
+                     ("zR" . code-review-fold-open-all)))
+    (evil-local-set-key 'normal (kbd (car binding)) (cdr binding))))
+
+(map! :leader
+      (:prefix ("g a" . "Azure DevOps PR")
+       :desc "PR of current branch" "a" #'code-review-azdo-current-branch
+       :desc "List active PRs"      "l" #'code-review-azdo-list-prs
+       :desc "PR from URL"          "u" #'code-review-azdo-start
+       :desc "New PR"               "n" #'code-review-azdo-new-pr))
+
+;; transient is only loaded with magit, so the menu is defined there.  Anchor
+;; on the command: evil-collection moves magit-submodule from "o" to "'".
+(after! magit
+  (transient-define-prefix vlv-azdo-pr-dispatch ()
+    "Review Azure DevOps pull requests."
+    ["Azure DevOps pull request"
+     ("a" "Of the current branch" code-review-azdo-current-branch)
+     ("l" "Pick an active one" code-review-azdo-list-prs)
+     ("u" "From a URL" code-review-azdo-start)]
+    ["Open"
+     ("n" "New PR from a branch" code-review-azdo-new-pr)])
+  (transient-insert-suffix 'magit-dispatch 'magit-submodule
+    '("@" "Azure DevOps PR" vlv-azdo-pr-dispatch)))
+#+end_src
+
 * Flyover :WIP:
 
 Package that increases how flymake and flyckeck syntax checking.
