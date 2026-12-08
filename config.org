@@ -202,6 +202,7 @@ non-nil. What remains in this file are one-line differences in shared settings
              magit-mode-hook
              markdown-mode-hook
              markdown-ts-mode-hook
+             code-review-mode-hook
              org-mode-hook
              prog-mode-hook
              python-mode-hook
