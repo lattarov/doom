@@ -1387,6 +1387,30 @@ sudo apt-get install ffmpeg
   (add-hook 'doom-switch-buffer-hook 'vlv-workspace-follow-buffer-h))
 #+end_src
 
+** Dashboard directory follows the workspace
+
+#+begin_src emacs-lisp :tangle config.el
+(defun vlv-dashboard-workspace-pwd (_lastcwd)
+  "Return the current workspace's project root, or ~/ if it has none.
+Used as `+dashboard-pwd-policy'."
+  (let ((root (and (bound-and-true-p persp-mode)
+                   (persp-parameter '+workspace-project))))
+    (if (and root (file-accessible-directory-p root))
+        root
+      (expand-file-name "~/"))))
+
+;; `persp-activated-functions' passes the activation type (frame or window),
+;; which `+dashboard-update-pwd-h' would take as the directory: wrap it.
+(defun vlv-dashboard-sync-pwd-h (&rest _)
+  "Re-apply `+dashboard-pwd-policy' to the dashboard."
+  (+dashboard-update-pwd-h))
+
+(when (modulep! :ui dashboard)
+  (setopt +dashboard-pwd-policy #'vlv-dashboard-workspace-pwd)
+  (after! persp-mode
+    (add-hook 'persp-activated-functions #'vlv-dashboard-sync-pwd-h 'append)))
+#+end_src
+
 * PDF
 It can be quite disturbing to have a white background PDF displayed given that both OS and Emacs themes are consistently dark. Thankfully there's a pdf-view-mode function to set a dark colour scheme!
 
