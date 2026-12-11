@@ -1541,7 +1541,8 @@ Found in https://emacs.stackexchange.com/questions/60200/magit-remove-local-bran
 
 #+begin_src emacs-lisp :tangle packages.el
 (package! azdo-core
-  :recipe (:local-repo "~/dev/azdo-core"
+  :recipe (:host github
+           :repo "lattarov/azdo-core"
            :files ("azdo-core.el")
            :build (:not compile)))
 
