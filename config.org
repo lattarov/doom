@@ -1543,14 +1543,16 @@ Found in https://emacs.stackexchange.com/questions/60200/magit-remove-local-bran
 (package! azdo-core
   :recipe (:host github
            :repo "lattarov/azdo-core"
-           :files ("azdo-core.el")
-           :build (:not compile)))
+           :files ("azdo-core.el")))
 
+;; used by doom's magit
 (unpin! code-review)
+
+;; bring our steak to the barbecue
 (package! code-review
-  :recipe (:local-repo "~/dev/code-review"
-           :files ("graphql" "code-review*.el")
-           :build (:not compile)))
+  :recipe (:host github
+           :repo "lattarov/code-review"
+           :files ("graphql" "code-review*.el")))
 #+end_src
 
 #+begin_src emacs-lisp :tangle config.el
