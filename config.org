@@ -1545,6 +1545,10 @@ Found in https://emacs.stackexchange.com/questions/60200/magit-remove-local-bran
            :repo "lattarov/azdo-core"
            :files ("azdo-core.el")))
 
+(package! azdo
+  :recipe (:host github
+           :repo "lattarov/azdo"))
+
 ;; used by doom's magit
 (unpin! code-review)
 
