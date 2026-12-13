@@ -1537,7 +1537,7 @@ Found in https://emacs.stackexchange.com/questions/60200/magit-remove-local-bran
   (setq git-commit-summary-max-length 68))
 #+end_src
 
-** Azure DevOps PR review
+* Azure DevOps PR review
 
 #+begin_src emacs-lisp :tangle packages.el
 (package! azdo-core
